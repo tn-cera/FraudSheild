@@ -27,6 +27,10 @@ def main():
                 updated = metrics.pop('stream_updated_at', 0)
                 if time.time() - updated > 30:
                     metrics['stream_eps'] = 0
+                ai_updated = metrics.pop('ai_updated_at', 0)
+                if time.time() - ai_updated > 30:
+                    metrics['ai_scored_ps'] = 0
+                    metrics['ai_p95_ms'] = 0
                 metrics.update(kafka.collect())
 
                 response = send_beacon(metrics)
@@ -49,4 +53,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

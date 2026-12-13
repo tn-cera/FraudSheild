@@ -4,7 +4,10 @@ USER root
 
 RUN pip3 install --no-cache-dir \
     redis==5.2.1 \
-    python-dotenv==1.0.1
+    python-dotenv==1.0.1 \
+    xgboost==2.1.4 \
+    numpy==1.24.4 \
+    scipy==1.10.1
 
 RUN mkdir -p /app /tmp/.ivy2 && \
     chown -R 185:0 /app /tmp/.ivy2
