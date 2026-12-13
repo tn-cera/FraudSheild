@@ -1,4 +1,4 @@
-import time
+﻿import time
 
 from pyspark.sql import SparkSession
 
@@ -57,7 +57,7 @@ def main():
             "checkpointLocation",
             "/app/checkpoints/stream_etl_v2"
         )
-        .trigger(processingTime="5 seconds")
+        .trigger(processingTime="1 second")
         .start()
     )
 
@@ -100,3 +100,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

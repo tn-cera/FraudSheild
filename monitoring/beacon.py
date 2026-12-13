@@ -4,15 +4,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-URL = os.environ["SAARTHI_API_URL"]
-
-HEADERS = {
-    "apikey": os.environ["SAARTHI_API_KEY"],
-    "Content-Type": "application/json"
-}
-
-
 def send_beacon(metrics):
+    url = os.environ["SAARTHI_API_URL"]
+    headers = {
+        "apikey": os.environ["SAARTHI_API_KEY"],
+        "Content-Type": "application/json"
+    }
     payload = {
         "action": "hack_beacon",
         "hack": int(os.environ["SAARTHI_HACK_ID"]),
@@ -22,8 +19,8 @@ def send_beacon(metrics):
     }
 
     response = requests.post(
-        URL,
-        headers=HEADERS,
+        url,
+        headers=headers,
         json=payload,
         timeout=5
     )

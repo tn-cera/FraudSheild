@@ -101,6 +101,20 @@
     </div>
 
     <div class="card scroll">
+        <h3>Batch Mule-Account Candidates</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Account</th>
+                    <th>Distinct senders</th>
+                    <th>Incoming amount</th>
+                </tr>
+            </thead>
+            <tbody id="muleCandidates"></tbody>
+        </table>
+    </div>
+
+    <div class="card scroll">
         <h3>Live Transaction Feed</h3>
         <table>
             <thead>
@@ -306,6 +320,31 @@ async function refreshMetrics() {
     } catch (error) {
         console.error(error);
     }
+
+    async function loadMuleCandidates() {
+        try {
+            const result = await fetch("/api/mule-candidates")
+                .then(response => response.json());
+            const body = el("muleCandidates");
+            body.replaceChildren();
+
+            (result.candidates || []).slice(0, 20).forEach(candidate => {
+                const tr = document.createElement("tr");
+                [
+                    candidate.account,
+                    candidate.unique_senders,
+                    Number(candidate.incoming_amount).toLocaleString("en-IN")
+                ].forEach(value => {
+                    const td = document.createElement("td");
+                    td.textContent = value;
+                    tr.appendChild(td);
+                });
+                body.appendChild(tr);
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    }
 }
 
 function connect() {
@@ -333,7 +372,9 @@ function connect() {
 
 connect();
 refreshMetrics();
+loadMuleCandidates();
 setInterval(refreshMetrics, 3000);
+setInterval(loadMuleCandidates, 30000);
 async function submitFeedback(label) {
     if (!selectedTxn) return;
 

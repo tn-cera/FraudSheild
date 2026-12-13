@@ -4,6 +4,7 @@ import time
 import uuid
 import math
 import os
+import sqlite3
 
 from collections import deque
 from contextlib import asynccontextmanager
@@ -32,6 +33,38 @@ producer = Producer({
     "enable.idempotence": True,
     "acks": "all"
 })
+
+FEEDBACK_DB = "data/feedback/analyst_labels.db"
+
+
+def persist_feedback(record):
+    os.makedirs(os.path.dirname(FEEDBACK_DB), exist_ok=True)
+    db = sqlite3.connect(FEEDBACK_DB)
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS analyst_labels (
+            txn_id TEXT PRIMARY KEY,
+            payload TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    db.execute(
+        """
+        INSERT INTO analyst_labels (txn_id, payload, created_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(txn_id) DO UPDATE SET
+            payload=excluded.payload,
+            created_at=excluded.created_at
+        """,
+        (
+            record["txn_id"],
+            json.dumps(record),
+            record["feedback_at"]
+        )
+    )
+    db.commit()
+    db.close()
 
 
 async def broadcast(payload):
@@ -344,6 +377,7 @@ async def submit_feedback(feedback: AnalystFeedback):
         feedback.txn_id,
         json.dumps(record)
     )
+    await asyncio.to_thread(persist_feedback, record)
 
     return {
         "status": "SUCCESS",
@@ -357,4 +391,19 @@ async def submit_feedback(feedback: AnalystFeedback):
 async def get_feedback():
     records = await r.hvals("fraudshield:feedback")
     return [json.loads(record) for record in records]
+
+
+@app.get("/api/mule-candidates")
+async def get_mule_candidates():
+    path = "data/gold/mule_candidates.json"
+    if not os.path.exists(path):
+        return {
+            "algorithm_version": "none",
+            "nodes": 0,
+            "edges": 0,
+            "candidate_count": 0,
+            "candidates": []
+        }
+    with open(path, "r", encoding="utf-8") as file:
+        return json.load(file)
 

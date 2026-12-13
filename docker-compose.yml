@@ -11,6 +11,7 @@ services:
 
     environment:
       KAFKA_NODE_ID: 1
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
 
       KAFKA_PROCESS_ROLES: broker,controller
 
@@ -102,7 +103,7 @@ services:
       - --appendonly
       - "yes"
       - --maxmemory
-      - 128mb
+      - 512mb
       - --maxmemory-policy
       - noeviction
 

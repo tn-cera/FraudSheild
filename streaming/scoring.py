@@ -1,5 +1,7 @@
-import json
+﻿import json
 import time
+import os
+from pathlib import Path
 import numpy as np
 import xgboost as xgb
 
@@ -14,11 +16,7 @@ FEATURES = [
     "channel_code"
 ]
 
-CHANNELS = {
-    "app": 0,
-    "QR": 1,
-    "collect": 2
-}
+CHANNELS = {"app": 0, "QR": 1, "collect": 2}
 
 REASONS = {
     "amount": "Transaction amount",
@@ -29,99 +27,120 @@ REASONS = {
     "channel_code": "Payment channel"
 }
 
-model = xgb.Booster()
-model.load_model("/app/models/fraud_xgb.json")
+model = xgb.Booster(params={"nthread": 2})
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODEL_DIR = Path(os.getenv("MODEL_PATH", str(BASE_DIR / "models")))
+MODEL_FILE = MODEL_DIR / "fraud_xgb.json"
+if not MODEL_FILE.exists():
+    MODEL_FILE = Path("/app/models/fraud_xgb.json")
+model.load_model(str(MODEL_FILE))
+model.set_param({"nthread": 2})
 
-with open("/app/models/model_metadata.json") as file:
+METADATA_FILE = MODEL_DIR / "model_metadata.json"
+if not METADATA_FILE.exists():
+    METADATA_FILE = Path("/app/models/model_metadata.json")
+with METADATA_FILE.open("r", encoding="utf-8") as file:
     metadata = json.load(file)
 
 
-def score_transaction(features, row):
+def score_batch(records):
+
+    if not records:
+        return []
 
     started = time.perf_counter()
 
-    values = [
-        features["amount"],
-        features["txn_count_5m"],
-        features["new_payee"],
-        features["risky_event"],
-        features["distance_km"],
-        CHANNELS.get(features["channel"], -1)
-    ]
+    values = np.asarray([
+        [
+            f["amount"],
+            f["txn_count_5m"],
+            f["new_payee"],
+            f["risky_event"],
+            f["distance_km"],
+            CHANNELS.get(f["channel"], -1)
+        ]
+        for f, row in records
+    ], dtype=np.float32)
 
     matrix = xgb.DMatrix(
-        np.array([values], dtype=np.float32),
-        feature_names=FEATURES
+        values,
+        feature_names=FEATURES,
+        nthread=2
     )
 
-    probability = float(model.predict(matrix)[0])
-
+    probabilities = model.predict(matrix)
     contributions = model.predict(
         matrix, pred_contribs=True
-    )[0][:-1]
+    )[:, :-1]
 
-    ranked = sorted(
-        zip(FEATURES, contributions),
-        key=lambda item: abs(item[1]),
-        reverse=True
-    )
+    pipe = client.pipeline(transaction=False)
 
-    reasons = [
-        {
-            "reason": REASONS[name],
-            "contribution": round(float(value), 4)
-        }
-        for name, value in ranked[:3]
-    ]
+    for features, row in records:
+        pipe.sismember(
+            "fraudshield:blocked_devices",
+            row["device_id"]
+        )
 
-    blocked_device = client.sismember(
-        "fraudshield:blocked_devices",
-        row["device_id"]
-    )
+    blocked_devices = pipe.execute()
 
-    if blocked_device:
+    results = []
 
-        decision = "BLOCK"
-        rule = "BLOCKED_DEVICE"
+    for i, (features, row) in enumerate(records):
 
-    elif (
-        features["sim_change_24h"]
-        and features["amount"] > 25000
-    ):
+        probability = float(probabilities[i])
 
-        decision = "HOLD"
-        rule = "RECENT_SIM_CHANGE_HIGH_VALUE"
+        ranked = sorted(
+            zip(FEATURES, contributions[i]),
+            key=lambda item: abs(item[1]),
+            reverse=True
+        )
 
-    elif probability >= 0.85:
+        reasons = [
+            {
+                "reason": REASONS[name],
+                "contribution": round(float(value), 4)
+            }
+            for name, value in ranked[:3]
+        ]
 
-        decision = "BLOCK"
-        rule = "HIGH_MODEL_RISK"
+        if blocked_devices[i]:
+            decision, rule = "BLOCK", "BLOCKED_DEVICE"
 
-    elif probability >= 0.50:
+        elif (
+            features["sim_change_24h"]
+            and features["amount"] > 25000
+        ):
+            decision = "HOLD"
+            rule = "RECENT_SIM_CHANGE_HIGH_VALUE"
 
-        decision = "HOLD"
-        rule = "MEDIUM_MODEL_RISK"
+        elif probability >= 0.85:
+            decision, rule = "BLOCK", "HIGH_MODEL_RISK"
 
-    else:
+        elif probability >= 0.50:
+            decision, rule = "HOLD", "MEDIUM_MODEL_RISK"
 
-        decision = "APPROVE"
-        rule = "LOW_MODEL_RISK"
+        else:
+            decision, rule = "APPROVE", "LOW_MODEL_RISK"
 
-    latency = (
-        time.perf_counter() - started
-    ) * 1000
+        results.append({
+            **features,
+            "payer_vpa": row["payer_vpa"],
+            "payee_vpa": row["payee_vpa"],
+            "device_id": row["device_id"],
+            "ip_city": row["ip_city"],
+            "fraud_probability": round(probability, 4),
+            "decision": decision,
+            "rule": rule,
+            "reasons": reasons,
+            "model_version": metadata["model_version"],
+            "ai_latency_ms": round(
+                (time.perf_counter() - started) * 1000, 3
+            ),
+            "scored_at": time.time()
+        })
 
-    return {
-        **features,
-        "payer_vpa": row["payer_vpa"],
-        "payee_vpa": row["payee_vpa"],
-        "device_id": row["device_id"],
-        "ip_city": row["ip_city"],
-        "fraud_probability": round(probability, 4),
-        "decision": decision,
-        "rule": rule,
-        "reasons": reasons,
-        "model_version": metadata["model_version"],
-        "ai_latency_ms": round(latency, 3),
-        "scored_at": time.time()
-    }
+    return results
+
+
+def score_transaction(features, row):
+    return score_batch([(features, row)])[0]

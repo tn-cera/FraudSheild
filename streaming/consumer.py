@@ -1,4 +1,4 @@
-def read_kafka_stream(spark):
+﻿def read_kafka_stream(spark):
 
     return (
         spark.readStream
@@ -6,7 +6,7 @@ def read_kafka_stream(spark):
         .option("kafka.bootstrap.servers", "kafka:29092")
         .option("subscribe", "upi_txn,app_event")
         .option("startingOffsets", "earliest")
-        .option("maxOffsetsPerTrigger", 5000)
+        .option("maxOffsetsPerTrigger", 10000)
         .option("failOnDataLoss", "true")
         .load()
         .selectExpr(
@@ -18,3 +18,4 @@ def read_kafka_stream(spark):
             "timestamp AS ingestion_time"
         )
     )
+

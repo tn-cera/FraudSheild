@@ -2,6 +2,65 @@
 
 Real-time UPI Fraud Detection and Risk Analytics Platform.
 
+## Implemented components
+
+- Kafka ingestion for UPI and application events
+- Spark Structured Streaming validation, deduplication, enrichment and AI scoring
+- Vectorized XGBoost inference with explanations and business-rule decisions
+- Redis hot storage and bounded frontend history
+- FastAPI customer and analyst views with WebSocket delivery
+- Local Bronze, Silver, Gold and data-quality execution
+- Mule-account graph output and batch candidate API
+
+## Start infrastructure
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.spark.yml up -d
+.\scripts\create_topics.ps1
+```
+
+## Run services
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.main
+.\.venv\Scripts\python.exe -m streaming.main
+.\.venv\Scripts\python.exe -m simulator.main --rate 100 --duration 60
+```
+
+Frontend URLs:
+
+- Customer: `http://localhost:8000/customer`
+- Analyst: `http://localhost:8000/analyst`
+
+## Run local batch ETL
+
+```powershell
+.\.venv\Scripts\python.exe -m batch
+```
+
+The local execution reads `data/reference`, writes Bronze/Silver/Gold CSV outputs, runs 18 DQ checks, refreshes Mule candidates and writes batch telemetry to Redis. The Databricks notebooks remain available for workspace execution.
+
+## Verification
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.test_foundation
+.\.venv\Scripts\python.exe -m tests.test_ai_scoring
+.\.venv\Scripts\python.exe -m compileall -q backend batch ml monitoring streaming simulator tests common config
+```
+
+## Current measured batch results
+
+- Historical transactions: 50,000
+- Silver transactions: 50,000
+- Rejected transactions: 0
+- Local Gold rows: 123
+- Data-quality checks: 18/18 passed
+- Mule candidates: 9
+- Redis `gold_rows`: 123
+- Redis `dq_checks`: 18
+
+These synthetic batch counts are not real-world banking accuracy evidence.
+
 ## Project Overview
 
 FraudShield is an end-to-end data engineering and machine

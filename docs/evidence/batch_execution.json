@@ -1,0 +1,22 @@
+{
+  "executed_at": "2026-12-13T16:10:05Z",
+  "source_dataset": "historical_synthetic",
+  "historical_transactions": 50000,
+  "customers": 10000,
+  "merchants": 10000,
+  "silver_history_rows": 50000,
+  "silver_rejected_rows": 0,
+  "duplicate_txn_ids_removed": 0,
+  "gold_rows": 123,
+  "gold_breakdown": {
+    "daily": 91,
+    "channel": 3,
+    "city": 5,
+    "hour": 24
+  },
+  "dq_checks": 18,
+  "dq_passed": 18,
+  "mule_candidate_count": 9,
+  "model_metrics_rows": 0,
+  "model_metrics_status": "pending real held-out prediction and label join"
+}

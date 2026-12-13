@@ -6,7 +6,7 @@ import os
 from datetime import timezone
 
 client = redis.Redis(
-    host=os.getenv("REDIS_HOST", "redis"),
+    host=os.getenv("REDIS_HOST", "localhost"),
     port=6379,
     decode_responses=True
 )
