@@ -7,6 +7,7 @@ from datetime import datetime, timezone, timedelta
 
 from config.settings import settings
 from simulator.producer import KafkaProducer
+from monitoring.simulator_metrics import SimulatorMetrics
 from simulator.transaction_generator import generate_transaction
 from simulator.app_event_generator import generate_app_event
 
@@ -66,12 +67,14 @@ def main():
         parser.error("Rate and duration must be positive")
 
     producer = KafkaProducer()
+    telemetry = SimulatorMetrics()
 
     if args.demo_attack:
         try:
             demo_attack(producer)
         finally:
             print("Pending:", producer.close())
+            telemetry.report(producer.delivered, stopped=True)
             print("Delivered:", producer.delivered)
             print("Failed:", producer.failed)
         return
@@ -153,6 +156,7 @@ def main():
                     flush=True
                 )
 
+                telemetry.report(producer.delivered)
                 last_report = now
 
             remaining = (
@@ -169,6 +173,7 @@ def main():
     finally:
 
         pending = producer.close()
+        telemetry.report(producer.delivered, stopped=True)
 
         print("\n--- FINAL SIMULATOR REPORT ---")
 
@@ -182,3 +187,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
