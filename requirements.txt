@@ -1,0 +1,5 @@
+python-dotenv==1.0.1
+pydantic==2.10.6
+confluent-kafka==2.8.0
+Faker==36.1.1
+redis==5.2.1

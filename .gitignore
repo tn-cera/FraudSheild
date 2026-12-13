@@ -1,0 +1,46 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Datasets and generated data
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Spark checkpoints
+checkpoints/
+
+# ML artifacts
+models/
+mlruns/
+mlartifacts/
+
+# Logs
+logs/
+*.log
+
+# Frontend
+node_modules/
+dist/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
