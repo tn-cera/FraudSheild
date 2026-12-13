@@ -24,6 +24,9 @@ def main():
 
             try:
                 metrics = get_metrics()
+                updated = metrics.pop('stream_updated_at', 0)
+                if time.time() - updated > 30:
+                    metrics['stream_eps'] = 0
                 metrics.update(kafka.collect())
 
                 response = send_beacon(metrics)
@@ -46,3 +49,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

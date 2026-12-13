@@ -1,4 +1,5 @@
 import time
+from monitoring.stream_metrics import report_stream_progress
 
 from pyspark.sql import SparkSession
 from streaming.consumer import read_kafka_stream
@@ -72,6 +73,11 @@ def main():
 
                 last_batch = progress["batchId"]
 
+                try:
+                    report_stream_progress(progress)
+                except Exception as error:
+                    print("Stream telemetry error:", error)
+
                 print(
                     f"Batch: {last_batch} | "
                     f"Input rows: {progress['numInputRows']} | "
@@ -92,3 +98,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
