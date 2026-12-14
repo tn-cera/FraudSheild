@@ -1,46 +1,44 @@
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# Python virtual environment
-.venv/
-venv/
-
-# Python cache
+# Python
 __pycache__/
 *.pyc
-*.pyo
+.venv/
+venv/
 .pytest_cache/
+.ipynb_checkpoints/
 
-# Datasets and generated data
-data/**
-!data/**/
-!data/**/.gitkeep
+# Environment and secrets
+.env
+.env.local
+*.pem
 
-# Spark checkpoints
-checkpoints/
+# Generated datasets
+data/
+ml/models/
+data/**/*.parquet
+data/**/*.csv
+data/**/*.crc
 
 # ML artifacts
-models/
-mlruns/
-mlartifacts/
+ml/models/**/*.json
+ml/models/**/*.pkl
+ml/models/**/*.joblib
 
-# Logs
-logs/
-*.log
+# Spark
+checkpoints/
+spark-warehouse/
+metastore_db/
 
 # Frontend
 node_modules/
 dist/
+.next/
 
-# IDE
+# Logs
+logs/*
+*.log
+
+# IDE and OS
 .vscode/
 .idea/
-
-# Operating system
 .DS_Store
 Thumbs.db
-
-# Archives
-*.zip
