@@ -1,0 +1,16 @@
+Topic initialization retry: KafkaError{code=UNKNOWN_TOPIC_OR_PART,val=3,str="Broker: Unknown topic or partition"}
+upi_txn: 3 partitions, RF=3, ISR=3, min ISR=2
+app_event: 3 partitions, RF=3, ISR=3, min ISR=2
+scored_txn: 3 partitions, RF=3, ISR=3, min ISR=2
+dead_letter: 3 partitions, RF=3, ISR=3, min ISR=2
+infra_probe: 3 partitions, RF=3, ISR=3, min ISR=2
+upi_txn: 3 partitions, RF=3, ISR=3, min ISR=2
+app_event: 3 partitions, RF=3, ISR=3, min ISR=2
+scored_txn: 3 partitions, RF=3, ISR=3, min ISR=2
+dead_letter: 3 partitions, RF=3, ISR=3, min ISR=2
+infra_probe: 3 partitions, RF=3, ISR=3, min ISR=2
+upi_txn: 3 partitions, RF=3, ISR=3, min ISR=2
+app_event: 3 partitions, RF=3, ISR=3, min ISR=2
+scored_txn: 3 partitions, RF=3, ISR=3, min ISR=2
+dead_letter: 3 partitions, RF=3, ISR=3, min ISR=2
+infra_probe: 3 partitions, RF=3, ISR=3, min ISR=2

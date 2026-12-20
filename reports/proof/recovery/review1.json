@@ -1,0 +1,53 @@
+{
+  "version": "review1",
+  "features": [
+    "log_amount",
+    "txn_count_5m",
+    "amount_5m",
+    "txn_count_1h",
+    "amount_1h",
+    "new_payee",
+    "new_device",
+    "distance_km",
+    "speed_kmh",
+    "h3_distance",
+    "sim_change_24h",
+    "otp_fail_24h",
+    "reset_24h",
+    "risky_events_24h",
+    "account_age_days",
+    "merchant_risk",
+    "historical_txn_per_day",
+    "away_city",
+    "kyc_verified"
+  ],
+  "reference_ms": 1797724800000,
+  "splits": [
+    15332,
+    3284,
+    3288
+  ],
+  "split_utc_ms": [
+    1797740430353,
+    1797740432347
+  ],
+  "threshold": 0.89,
+  "confusion_matrix": [
+    [
+      3222,
+      8
+    ],
+    [
+      18,
+      40
+    ]
+  ],
+  "precision": 0.8333333333333334,
+  "recall": 0.6896551724137931,
+  "f1": 0.7547169811320755,
+  "roc_auc": 0.993402370022419,
+  "pr_auc": 0.8044698150561556,
+  "false_positive_rate": 0.002476780185758514,
+  "feedback_included": true,
+  "paysim_source": null
+}

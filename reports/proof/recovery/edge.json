@@ -1,0 +1,76 @@
+{
+  "run": "edge-18fc234fbe9144069a1aa07980308008",
+  "statuses": {
+    "invalid": 2,
+    "duplicate": 2,
+    "accepted": 2,
+    "late": 1
+  },
+  "blocked_decision": {
+    "txn_id": "edge-18fc234fbe9144069a1aa07980308008",
+    "payer_vpa": "u0001@synthetic",
+    "payee_vpa": "m0001@synthetic",
+    "amount": 30000.0,
+    "timestamp": 1797741327250,
+    "ip_city": "Pune",
+    "channel": "app",
+    "device_id": "edge-18fc234fbe9144069a1aa07980308008",
+    "fraud_score": 0.9925730228424072,
+    "decision": "BLOCK",
+    "top_3_reasons": [
+      {
+        "feature": "log_amount",
+        "contribution": 2.7188236713409424,
+        "value": 10.308985993422082
+      },
+      {
+        "feature": "away_city",
+        "contribution": 1.0940121412277222,
+        "value": 1
+      },
+      {
+        "feature": "new_device",
+        "contribution": 0.964914083480835,
+        "value": 1
+      }
+    ],
+    "triggered_rules": [
+      "model_hold_threshold",
+      "recent_sim_high_amount",
+      "model_block_threshold",
+      "blocked_device"
+    ],
+    "model_version": "v1",
+    "scoring_timestamp": 1797741363087,
+    "inference_latency_ms": 11.949703000027512,
+    "end_to_end_latency_ms": 26729
+  },
+  "features": {
+    "log_amount": 10.308985993422082,
+    "txn_count_5m": 13,
+    "amount_5m": 24809.25,
+    "txn_count_1h": 482,
+    "amount_1h": 870466.1100000003,
+    "new_payee": 0,
+    "new_device": 1,
+    "distance_km": 507.11834325022596,
+    "speed_kmh": 32848.589087226974,
+    "h3_distance": 640,
+    "sim_change_24h": 36,
+    "otp_fail_24h": 31,
+    "reset_24h": 25,
+    "risky_events_24h": 130,
+    "account_age_days": 1014,
+    "merchant_risk": 0,
+    "historical_txn_per_day": 6.288888888888889,
+    "away_city": 1,
+    "kyc_verified": 1
+  },
+  "dead_letters": {
+    "upi_txn/0/19156": "event beyond watermark",
+    "upi_txn/0/19157": "unknown customer or invalid message key",
+    "upi_txn/0/19155": "missing common fields"
+  },
+  "hot_store_id": "edge-18fc234fbe9144069a1aa07980308008",
+  "pass": true
+}

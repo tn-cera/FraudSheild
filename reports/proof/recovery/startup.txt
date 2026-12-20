@@ -1,0 +1,9 @@
+Container fsrecovery-frontend-1 Healthy
+ Container fsrecovery-kafka-1-1 Healthy
+ Container fsrecovery-kafka-2-1 Healthy
+ Container fsrecovery-kafka-3-1 Healthy
+ Container fsrecovery-api-1 Healthy
+ Container fsrecovery-spark-streaming-1 Running
+ Container fsrecovery-simulator-1 Starting
+ Container fsrecovery-simulator-1 Started
+Live dashboard http://127.0.0.1:5173/analyst   API http://127.0.0.1:8000/docs

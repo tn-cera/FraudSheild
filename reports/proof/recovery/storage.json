@@ -1,0 +1,68 @@
+{
+  "bronze_files": 147,
+  "bronze_rows": 56798,
+  "schema": "topic: string\npartition: int32\noffset: int64\nkey: string\nraw: string\nreceived: int64\nevent_ms: int64",
+  "hot_store_sample": {
+    "key": "fs:features:u0107@synthetic",
+    "txn_id": "stage-5000-1797740703486816000-411aa541-1b13-902e-ee0d-2d4333ad3c93",
+    "features": {
+      "log_amount": 5.239946453221707,
+      "txn_count_5m": 352,
+      "amount_5m": 616564.1799999999,
+      "txn_count_1h": 369,
+      "amount_1h": 645328.34,
+      "new_payee": 0,
+      "new_device": 0,
+      "distance_km": 2.7272373274822814,
+      "speed_kmh": 9818.054378936213,
+      "h3_distance": 3,
+      "sim_change_24h": 0,
+      "otp_fail_24h": 18,
+      "reset_24h": 26,
+      "risky_events_24h": 87,
+      "account_age_days": 1233,
+      "merchant_risk": 1,
+      "historical_txn_per_day": 5.044444444444444,
+      "away_city": 0,
+      "kyc_verified": 1
+    }
+  },
+  "total_decisions": 44027,
+  "latest_decision": {
+    "txn_id": "8003f19e005f4d7fa671949f2fdb6e12-f8f9a45d-0f55-4896-f610-396b7df59abf",
+    "payer_vpa": "u0053@synthetic",
+    "payee_vpa": "m0011@synthetic",
+    "amount": 3290.18,
+    "timestamp": 1797740811851,
+    "ip_city": "Bengaluru",
+    "channel": "collect",
+    "device_id": "device-u0053",
+    "fraud_score": 0.09861811250448227,
+    "decision": "APPROVE",
+    "top_3_reasons": [
+      {
+        "feature": "log_amount",
+        "contribution": -0.7946988940238953,
+        "value": 8.099001442069339
+      },
+      {
+        "feature": "new_device",
+        "contribution": -0.7658539414405823,
+        "value": 0
+      },
+      {
+        "feature": "away_city",
+        "contribution": -0.5547477602958679,
+        "value": 0
+      }
+    ],
+    "triggered_rules": [],
+    "model_version": "v1",
+    "scoring_timestamp": 1797740812878,
+    "inference_latency_ms": 3.5582529999373946,
+    "end_to_end_latency_ms": 1022
+  },
+  "feedback_files": 1,
+  "verified_feedback": "256a8413ac1e4496b9b53f8cc7fc972f",
+  "pass": true
+}

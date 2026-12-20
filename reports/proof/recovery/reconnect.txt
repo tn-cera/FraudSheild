@@ -1,0 +1,1 @@
+{"reconnected": true, "sockets": 5, "confirmed": "9da3729e05144967b70f18b105e2960e-3c2a1c9e-03b5-d896-46c9-b428f4542ecc", "feedback": {"feedback_id": "9e71a86cd47e47c4a22ffb7e82b1d750", "action": "confirm_fraud"}}

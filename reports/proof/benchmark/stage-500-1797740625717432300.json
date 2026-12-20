@@ -1,0 +1,36 @@
+{
+  "run_id": "stage-500-1797740625717432300",
+  "requested_eps": 500.0,
+  "acked": 1500,
+  "failed": 0,
+  "pending": 0,
+  "acknowledged_eps": 496.57121761983177,
+  "acknowledged_unique_ids": 1485,
+  "acknowledged_by_topic": {
+    "app_event": 318,
+    "upi_txn": 1182
+  },
+  "status_counts": {
+    "accepted": 1485,
+    "duplicate": 15
+  },
+  "expected_unique_decisions": 1171,
+  "missing_bronze_offsets": 0,
+  "missing_scored_ids": 0,
+  "unprocessed_offsets": 0,
+  "rejected_or_late": 0,
+  "duplicate_scored_ids": 0,
+  "duplicate_bronze_offsets": 0,
+  "missing_examples": [],
+  "ai_p95_ms": 20.420376999936707,
+  "end_to_end_p95_ms": 5409.0,
+  "kafka_lag": 0,
+  "integrity_pass": true,
+  "latency_target_pass": false,
+  "rate_target_pass": false,
+  "pass": true,
+  "elapsed_s": 18.389999999999418,
+  "stream_eps": 81.56606851550013,
+  "scoring_eps": 63.67591082110044,
+  "stats": "{\"BlockIO\":\"69.6kB / 1.82MB\",\"CPUPerc\":\"26.92%\",\"Container\":\"f5402ba4fef7e3ea7f3e42b0ed7e5a948981709f36560452b29235549e741bf9\",\"ID\":\"f5402ba4fef7\",\"MemPerc\":\"31.93%\",\"MemUsage\":\"462.9MiB / 1.416GiB\",\"Name\":\"fsrecovery-spark-streaming-1\",\"NetIO\":\"11.5MB / 16.7MB\",\"PIDs\":\"179\"}\n{\"BlockIO\":\"10.2MB / 8.19kB\",\"CPUPerc\":\"0.00%\",\"Container\":\"2fd9a5b857bc8ad0531292f1ee5e5197d7c203dc778e2ce2851fcc4cf1433004\",\"ID\":\"2fd9a5b857bc\",\"MemPerc\":\"16.24%\",\"MemUsage\":\"5.195MiB / 32MiB\",\"Name\":\"fsrecovery-frontend-1\",\"NetIO\":\"240kB / 640kB\",\"PIDs\":\"2\"}\n{\"BlockIO\":\"38.5MB / 512MB\",\"CPUPerc\":\"3.15%\",\"Container\":\"eeddb5c7264a7dd1b077f06a2983facbc407845a4ebc9f29c73188fb87348e8d\",\"ID\":\"eeddb5c7264a\",\"MemPerc\":\"61.60%\",\"MemUsage\":\"236.6MiB / 384MiB\",\"Name\":\"fsrecovery-api-1\",\"NetIO\":\"106MB / 62.5MB\",\"PIDs\":\"12\"}\n{\"BlockIO\":\"34.2MB / 16MB\",\"CPUPerc\":\"0.87%\",\"Container\":\"23638b3e702e05058c12c2368a9b22827339de6d9234ec6835de2dd507c26ff9\",\"ID\":\"23638b3e702e\",\"MemPerc\":\"14.47%\",\"MemUsage\":\"10.42MiB / 72MiB\",\"Name\":\"fsrecovery-redis-1\",\"NetIO\":\"42.1MB / 7.02MB\",\"PIDs\":\"6\"}\n{\"BlockIO\":\"3.08MB / 42.2MB\",\"CPUPerc\":\"5.79%\",\"Container\":\"97b89081018e609e512421affcb66e3f6b5a398d9590cb9f506c0f45e8107a74\",\"ID\":\"97b89081018e\",\"MemPerc\":\"70.71%\",\"MemUsage\":\"237.6MiB / 336MiB\",\"Name\":\"fsrecovery-kafka-1-1\",\"NetIO\":\"35.3MB / 59.9MB\",\"PIDs\":\"94\"}\n{\"BlockIO\":\"35.2MB / 25MB\",\"CPUPerc\":\"4.65%\",\"Container\":\"8f7063ecfbbc0e8a6e8df0e87228cc3824502e67b92e6278653c6c8130d9293a\",\"ID\":\"8f7063ecfbbc\",\"MemPerc\":\"69.92%\",\"MemUsage\":\"234.9MiB / 336MiB\",\"Name\":\"fsrecovery-kafka-3-1\",\"NetIO\":\"32MB / 47.9MB\",\"PIDs\":\"93\"}\n{\"BlockIO\":\"132MB / 42.1MB\",\"CPUPerc\":\"5.09%\",\"Container\":\"42ddc09d936df91ee79824873e5f4d34fb2aafcf92d1490abd360c27a300d6ca\",\"ID\":\"42ddc09d936d\",\"MemPerc\":\"76.47%\",\"MemUsage\":\"256.9MiB / 336MiB\",\"Name\":\"fsrecovery-kafka-2-1\",\"NetIO\":\"34.7MB / 53.9MB\",\"PIDs\":\"93\"}\n"
+}

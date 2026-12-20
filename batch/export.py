@@ -17,6 +17,10 @@ def snapshot():
     run = str(time.time_ns())+"-"+uuid4().hex[:8]
     path = DATA/"batch"/"inputs"/run
     path.mkdir(parents=True)
+    # Spark runs as uid 185 with the API group 65532. Only manifests need shared writes.
+    batch = DATA / "batch"
+    if not batch.stat().st_mode & 0o020:
+        batch.chmod(batch.stat().st_mode | 0o020)
     with closing(connect()) as db:
         db.execute("BEGIN")
         specs = [

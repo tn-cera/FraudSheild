@@ -1,4 +1,4 @@
-﻿
+
 import argparse
 import getpass
 import json
@@ -141,6 +141,7 @@ def main():
         help="Send actual metrics to Saarthi"
     )
 
+    parser.add_argument("--once", action="store_true", help="Collect one interval and exit")
     args = parser.parse_args()
 
     key = None
@@ -176,8 +177,7 @@ def main():
     try:
         previous = get_metrics()
     except Exception as error:
-        print("Local metrics API unavailable:", error)
-        return
+        raise SystemExit(f"Local metrics API unavailable: {error}")
 
     previous_time = time.monotonic()
 
@@ -208,6 +208,8 @@ def main():
                 previous = current
                 previous_time = current_time
 
+                if args.once:
+                    raise SystemExit("Counter baseline reset")
                 print("Counter baseline reset.")
 
                 continue
@@ -234,10 +236,13 @@ def main():
 
                 if not accepted:
                     print("\nSubmission rejected.")
-                    print("Check the Saarthi response above.")
-                    break
+                    raise SystemExit(1)
+            if args.once:
+                return
 
         except HTTPError as error:
+            if args.once:
+                raise
 
             print("Local API HTTP error:", error.code)
 
@@ -248,11 +253,15 @@ def main():
             )
 
         except (URLError, TimeoutError) as error:
+            if args.once:
+                raise
 
             print("Connection error:", error)
 
         except Exception as error:
 
+            if args.once:
+                raise
             print("Telemetry error:", error)
 
 

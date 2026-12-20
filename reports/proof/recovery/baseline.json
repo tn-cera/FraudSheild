@@ -1,0 +1,32 @@
+{
+  "run_id": "load-1797740076-4428",
+  "requested_eps": 10.0,
+  "acked": 300,
+  "failed": 0,
+  "pending": 0,
+  "acknowledged_eps": 10.03112281912411,
+  "acknowledged_unique_ids": 297,
+  "acknowledged_by_topic": {
+    "app_event": 59,
+    "upi_txn": 241
+  },
+  "status_counts": {
+    "accepted": 297,
+    "duplicate": 3
+  },
+  "expected_unique_decisions": 239,
+  "missing_bronze_offsets": 0,
+  "missing_scored_ids": 0,
+  "unprocessed_offsets": 0,
+  "rejected_or_late": 0,
+  "duplicate_scored_ids": 0,
+  "duplicate_bronze_offsets": 0,
+  "missing_examples": [],
+  "ai_p95_ms": 7.719816000019364,
+  "end_to_end_p95_ms": 4539.0,
+  "kafka_lag": 21,
+  "integrity_pass": true,
+  "latency_target_pass": false,
+  "rate_target_pass": true,
+  "pass": false
+}

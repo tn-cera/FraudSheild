@@ -21,7 +21,10 @@ def run(args):
     client = producer()
     events = event_stream(users, merchants, args.seed, args.start_ms or int(time.time()*1000), args.rate, run_id)
     counts = {"acked": 0, "failed": 0}
-    with (folder / "deliveries.jsonl").open("x", buffering=1) as out:
+    # Avoid one Windows bind-mount write per receipt in bounded load tests.
+    # Keep low-rate and continuous logs visible to live recovery probes.
+    buffer_size = 65536 if args.count and args.rate >= 100 else 1
+    with (folder / "deliveries.jsonl").open("x", buffering=buffer_size) as out:
         def delivery(err, msg, event_id):
             counts["failed" if err else "acked"] += 1
             out.write(json.dumps({"id": event_id, "topic": msg.topic(), "partition": msg.partition(),
@@ -43,6 +46,7 @@ def run(args):
                 client.poll(0)
         finally:
             pending = client.flush(30)
+            out.flush()
             summary = {"run_id": run_id, "requested_eps": args.rate, **counts, "pending": pending,
                        "acknowledged_eps": counts["acked"] / max(0.001, time.monotonic()-start)}
             (folder / "summary.json").write_text(json.dumps(summary, indent=2))

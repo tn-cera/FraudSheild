@@ -7,7 +7,7 @@ from uuid import uuid4
 from confluent_kafka import Consumer,TopicPartition
 
 from common.connections import kafka_config,producer,redis_client
-from streaming.store import connect
+from streaming.store import PROJECT_FEATURES, connect
 
 
 def main():
@@ -23,6 +23,17 @@ def main():
                 ("upi_txn",payer,"{broken"),("upi_txn",payer,json.dumps({**txn,"txn_id":run+"-old","timestamp":stamp-86400000})),
                 ("upi_txn","incorrect",json.dumps({**txn,"txn_id":run+"-key"}))]
     cache=redis_client()
+    # Prove a late update cannot overwrite a newer projection in the same pipeline.
+    probe = "fs:test:" + run
+    try:
+        with cache.pipeline(transaction=False) as pipe:
+            for ts in (stamp, stamp-1):
+                pipe.eval(PROJECT_FEATURES.replace("fs:decisions", "fs:test:decisions"), 1, probe, ts, "{}", str(ts), "{}")
+            pipe.execute()
+        assert cache.hget(probe,"txn_id") == str(stamp).encode()
+        assert cache.ttl(probe) > 0
+    finally:
+        cache.delete(probe)
     cache.sadd("fs:blocked_devices",run)
     receipts=[]
     client=producer()
@@ -61,7 +72,14 @@ def main():
             assert d["decision"]=="BLOCK" and len(d["top_3_reasons"])==3
             assert json.loads(decision[1])["sim_change_24h"]>=1
             assert db.execute("SELECT count(*) FROM decisions WHERE id=?",(run,)).fetchone()[0]==1
-            assert cache.hget("fs:features:"+payer,"txn_id").decode()==run
+            # The simulator can legitimately replace this payer's projection.
+            hot = cache.hgetall("fs:features:"+payer)
+            hot_id = hot[b"txn_id"].decode()
+            assert int(hot[b"timestamp"]) >= stamp
+            stored = db.execute("SELECT payload,features FROM decisions WHERE id=?", (hot_id,)).fetchone()
+            assert json.loads(stored[0])["payer_vpa"] == payer
+            assert json.loads(stored[0])["timestamp"] == int(hot[b"timestamp"])
+            assert json.loads(stored[1]) == json.loads(hot[b"values"])
             rejected={f"{c[0]}/{c[1]}/{c[2]}" for c,s in zip(receipts,statuses) if s in ("invalid","late")}
         reader=Consumer({**kafka_config(),"group.id":run,"enable.auto.commit":False})
         try:
@@ -77,7 +95,7 @@ def main():
         finally:
             reader.close()
         print(json.dumps({"run":run,"statuses":counts,"blocked_decision":d,"features":json.loads(decision[1]),
-                          "dead_letters":reasons,"hot_store_id":run,"pass":True},indent=2))
+                          "dead_letters":reasons,"hot_store_id":hot_id,"pass":True},indent=2))
     finally:
         cache.srem("fs:blocked_devices",run)
 

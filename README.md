@@ -1,35 +1,41 @@
 # FraudShield
 
-Checkpoint 1 provides a local Docker Compose environment for synthetic UPI fraud detection. The FastAPI health endpoint and React infrastructure page report live dependency status.
+Synthetic UPI payment monitoring with customer decisions and analyst review. No real funds move. The simulator and FastAPI publish to three KRaft brokers. Spark validates both topics and submits bounded microbatches to FastAPI. SQLite stores deduplication state, decisions and the delivery outbox. Redis holds live projections. XGBoost supplies probabilities and tree contributions. React receives WebSocket snapshots. PySpark derives Silver and Gold from Bronze Parquet and an immutable ledger snapshot.
 
-## Start on Windows
+## Windows quick start
 
-Open PowerShell in `D:\FraudShield`. Docker Desktop must be running in Linux container mode. For a per-user installation whose CLI is outside the current PATH, use the first line below.
+Use Docker Desktop with Linux containers, Compose v2 or newer, PowerShell, and free ports 8000 and 5173. Run from the checkout root. The recovery machine used the linked Git worktree D:\FraudShield-recovery and an 8 GB Docker engine. Keep one Compose project name per checkout so the bind-mounted data and named checkpoints stay together.
 
-```powershell
-$env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"
-$env:COMPOSE_PARALLEL_LIMIT = "1"
-docker compose up -d --build --wait --wait-timeout 240
-```
+~~~powershell
+$env:COMPOSE_PROJECT_NAME='fsrecovery'
+$env:COMPOSE_ENV_FILES='infra/laptop.env'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start_all.ps1
+~~~
 
-Open [the infrastructure page](http://127.0.0.1:5173/) or [the health endpoint](http://127.0.0.1:8000/health). Kafka and Redis use the private Compose network. Copy `.env.example` to `.env` to override development settings.
+The script builds images, checks topics and Redis, creates missing reference files, trains v1 if absent and waits for fresh decisions. Use -SkipBuild for unchanged images. Run docker compose stop simulator spark-streaming before docker compose stop to include profile services. Keep volumes intact.
 
-## Verify
+Open [Customer payment](http://127.0.0.1:5173/payment), select a synthetic payer and payee, enter an amount and submit. In the [analyst console](http://127.0.0.1:5173/analyst) search by transaction ID, inspect three reasons, record feedback or run the mule-ring demo and select a graph node. [OpenAPI](http://127.0.0.1:8000/docs) documents HTTP operations. Live snapshots use /ws/live. GET /health checks dependencies and /metrics reports observed counters. The ledger and hot features must agree for a decision.
 
-With Docker on PATH, run `bash scripts/checkpoint1.sh` in a Linux shell or Git Bash. From PowerShell with Git for Windows installed, run the following.
+## Verification
 
-```powershell
-& "$env:ProgramFiles\Git\bin\bash.exe" scripts/checkpoint1.sh
-```
+Use the same PowerShell session. Host tests require Python 3.11+, Playwright and Edge. The application dependencies are inside Docker. Run the browser smoke test with simulator traffic. Stop the continuous producer for isolated benchmarks. The stages command uses local port 8000 and records elapsed rates including container launch and reconciliation. Each stats sample is a snapshot.
 
-The script builds images serially, starts the three combined KRaft brokers, Redis, API and frontend, verifies topic metadata, then runs each on-demand job individually. The reference, simulator and ML commands exercise dependencies and connectivity for later application code. Spark runs a real Kafka Structured Streaming query and a separate batch Parquet round trip. Probe records use the dedicated one-hour-retention `infra_probe` topic. Redis probes expire automatically.
+~~~powershell
+docker compose run --rm --no-deps -T api sh -ec 'pip install --target /tmp/check pytest==8.4.2 && PYTHONPATH=/tmp/check:/code:/app python -m pytest -p no:cacheprovider -q /code/tests'
+docker compose exec -T api python -m tests.stream_edges
+python -m pip install playwright
+python tests/browser_e2e.py --output reports/proof/dashboard
+docker compose exec -T api python -m tests.inspect_storage
+docker compose run --rm --no-deps -T spark-batch
+python ops/beacon.py --once
+docker compose stop simulator
+python scripts/load_stages.py
+& "$env:ProgramFiles\Git\bin\bash.exe" scripts/chaos_test.sh
+docker compose start simulator
+~~~
 
-Each broker has its own persistent data volume. Redis uses an append-only file with per-second fsync. The jobs share the project’s `data/` directory at `/workspace/data`. ML also mounts `ml/models/` at `/workspace/ml/models`. Spark has separate Docker volumes for its local Parquet probe and checkpoints. Use `docker compose stop` to release runtime memory and `docker compose up -d --wait` to resume the stack. Use `docker compose logs --tail 60 SERVICE` to inspect a service.
+Use python ops/beacon.py --send only for authorized submission with the official beacon key. Local dry runs do not submit. On a benchmark host with enough RAM for infra/benchmark.env and a separate dataset, run bash scripts/benchmark_5k.sh after startup with the simulator stopped. Check all three gates in reconciliation.json. Short diagnostic integrity passes alone do not establish throughput or latency.
 
-## Resource presets
+## Model and storage
 
-The default starts at a configured 10 events/sec. Kafka uses three partitions per application topic, three replicas and a minimum ISR of two. The shared Python producer and Spark write probe request all acknowledgements and enable idempotence. Large runtimes use the Compose `jobs` profile and can be invoked individually, for example `docker compose run --rm spark-batch`.
-
-On a larger machine use `docker compose --env-file infra/benchmark.env --profile jobs config` to inspect the full configuration. Use the same env file for startup and job commands. It sizes the broker heaps, Spark and ML for larger workloads and configures a 5,000 events/sec target. Measured throughput awaits the simulator and benchmark checkpoints.
-
-See [implementation status](IMPLEMENTATION_STATUS.md) for executed checks and remaining work.
+simulator generates synthetic history. ml/train.py uses chronological splits, validation threshold selection and held-out testing. To evaluate feedback after collecting later labeled samples, run docker compose run --rm --no-deps ml-training python -m ml.train --feedback --version review2 with a new version each time. Keep v1 active until a candidate is reviewed. data/batch/LATEST.json identifies the published snapshot. reports/proof/recovery holds measurements. See FINAL_DELIVERY_REPORT.md for measured performance, recovery and limitations. The single Spark driver, HTTP microbatch handoff and serialized SQLite writes limit throughput. Kafka delivery and SQLite acknowledgement are separate operations, so a crash between them can replay an output.

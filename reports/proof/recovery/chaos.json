@@ -1,0 +1,32 @@
+{
+  "run_id": "chaos-1797740094-2211",
+  "requested_eps": 10.0,
+  "acked": 400,
+  "failed": 0,
+  "pending": 0,
+  "acknowledged_eps": 10.022862424066302,
+  "acknowledged_unique_ids": 396,
+  "acknowledged_by_topic": {
+    "app_event": 85,
+    "upi_txn": 315
+  },
+  "status_counts": {
+    "accepted": 396,
+    "duplicate": 4
+  },
+  "expected_unique_decisions": 312,
+  "missing_bronze_offsets": 0,
+  "missing_scored_ids": 0,
+  "unprocessed_offsets": 0,
+  "rejected_or_late": 0,
+  "duplicate_scored_ids": 0,
+  "duplicate_bronze_offsets": 0,
+  "missing_examples": [],
+  "ai_p95_ms": 6.554242000049726,
+  "end_to_end_p95_ms": 4526.0,
+  "kafka_lag": 0,
+  "integrity_pass": true,
+  "latency_target_pass": false,
+  "rate_target_pass": true,
+  "pass": true
+}

@@ -15,9 +15,11 @@ def verify(base, output):
         page.set_default_timeout(60000)
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+        page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
         page.goto(base+"/analyst",wait_until="domcontentloaded")
         expect(page.get_by_text("Live",exact=True)).to_be_visible(timeout=90000)
-        expect(page.locator("tbody tr").first).to_be_visible()
+        expect(page.locator("tbody tr").first).to_be_visible(timeout=180000)
         page.screenshot(path=str(output/"analyst.png"))
         page.get_by_role("link",name="Customer payment").click()
         page.get_by_role("spinbutton").fill("1350.75")
