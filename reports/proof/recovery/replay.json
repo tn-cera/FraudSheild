@@ -1,0 +1,32 @@
+{
+  "run_id": "restartprobe",
+  "requested_eps": 500.0,
+  "acked": 1200,
+  "failed": 0,
+  "pending": 0,
+  "acknowledged_eps": 492.5502713461442,
+  "acknowledged_unique_ids": 1188,
+  "acknowledged_by_topic": {
+    "app_event": 253,
+    "upi_txn": 947
+  },
+  "status_counts": {
+    "accepted": 1188,
+    "duplicate": 12
+  },
+  "expected_unique_decisions": 937,
+  "missing_bronze_offsets": 0,
+  "missing_scored_ids": 0,
+  "unprocessed_offsets": 0,
+  "rejected_or_late": 0,
+  "duplicate_scored_ids": 0,
+  "duplicate_bronze_offsets": 0,
+  "missing_examples": [],
+  "ai_p95_ms": 12.679881999929421,
+  "end_to_end_p95_ms": 23973.0,
+  "kafka_lag": 16,
+  "integrity_pass": true,
+  "latency_target_pass": false,
+  "rate_target_pass": false,
+  "pass": true
+}

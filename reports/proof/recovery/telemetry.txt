@@ -1,0 +1,25 @@
+
+FraudShield Saarthi Telemetry
+Mode: DRY RUN
+Hack ID: 1
+Team ID: 10
+
+Connecting to FraudShield metrics API...
+Local metrics API connected successfully.
+
+==================================================
+Measurement time: 2026-12-20 09:57:10
+
+Measured metrics:
+{
+  "kafka_eps": 6.883333333333334,
+  "stream_eps": 11.09,
+  "lag": 17,
+  "ai_scored_ps": 8.1,
+  "processed_total": 56980,
+  "ai_p95_ms": 13.816921000170623,
+  "e2e_p95_ms": 41433,
+  "ws_clients": 1,
+  "gold_rows": 14,
+  "dq_checks": 4
+}

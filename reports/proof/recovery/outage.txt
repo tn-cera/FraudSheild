@@ -1,0 +1,2 @@
+Delivery records while broker 3 stopped: 58 -> 119
+PASS broker recovery and run reconciliation

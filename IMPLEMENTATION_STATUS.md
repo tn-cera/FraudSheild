@@ -1,3 +1,7 @@
+# Recovery verification
+
+See [delivery report](FINAL_DELIVERY_REPORT.md) and [tracker](EXECUTION_TRACKER.md). Nine tests passed locally. The demo works. High-rate latency failed and portal grading remains unknown. Earlier entries below describe prior runs.
+
 # FraudShield Implementation Status
 
 | Checkpoint | Module | Status |
