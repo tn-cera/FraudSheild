@@ -47,6 +47,10 @@ See README.md for individual commands. Evidence under reports/proof/recovery inc
 
 |Local recovery groups|Verified|Failed|Blocked|
 |---|---:|---:|---:|
-|14 at report preparation|11|1 performance|2 portal and publication|
+|14 at report preparation|11|1 performance|2 portal and PR creation|
 
 These group counts do not represent official scoring or an exhaustive code audit.
+
+## GitHub delivery
+
+Evidence commit 802b69b reached origin/fix/end-to-end-recovery. GitHub rejected draft PR creation with HTTP 403 for the integration. Open https://github.com/tn-cera/FraudSheild/compare/main...fix/end-to-end-recovery and use PULL_REQUEST.md for the draft. No change to main was requested or made.

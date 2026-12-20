@@ -17,4 +17,4 @@ Source of requirements is the supplied brief plus CODEX_MASTER_PROMPT.md. Offici
 |10 Performance|Single CPU, synchronous receipt writes|scripts/load_stages.py and simulator/produce.py|python scripts/load_stages.py|High-rate latency exceeded, benchmark/stage-*.json|FAILED|
 |11 Windows startup|README omitted streaming and model|scripts/start_all.ps1|powershell -File scripts/start_all.ps1|Fresh decisions, recovery/startup.txt|VERIFIED|
 |12 Recovery and regression|Restart tests outstanding|tests and Compose|docker compose restart api redis|9 tests plus restart probes, recovery/replay.json, redis.txt and reconnect.txt|VERIFIED|
-|13 Delivery|Legacy README|README and delivery report|git diff --check|Publication unconfirmed|BLOCKED|
+|13 Delivery|Legacy README|README and delivery report|git diff --check|Branch pushed, GitHub integration denied PR creation with HTTP 403|BLOCKED|

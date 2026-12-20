@@ -4,5 +4,5 @@ kafka-1 running healthy
 kafka-2 running healthy
 kafka-3 running healthy
 redis running healthy
-simulator running 
-spark-streaming running 
+simulator running
+spark-streaming running

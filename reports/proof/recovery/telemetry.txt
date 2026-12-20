@@ -1,4 +1,3 @@
-
 FraudShield Saarthi Telemetry
 Mode: DRY RUN
 Hack ID: 1
