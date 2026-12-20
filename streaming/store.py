@@ -187,16 +187,27 @@ class Processor:
                     producer.produce(r["topic"], key=r["id"], value=r["payload"], on_delivery=acknowledged)
                 if producer.flush(20) or errors:
                     raise RuntimeError(f"Kafka outbox delivery incomplete: {errors[:2]}")
-                with db:
+                # One Redis round trip per acknowledged group. Each compare/update
+                # stays atomic even when one payer occurs repeatedly or out of order.
+                with self.cache.pipeline(transaction=False) as pipe:
                     for r in rows:
                         proj = db.execute("SELECT * FROM projection WHERE id=?", (r["id"],)).fetchone()
                         if proj:
-                            key = "fs:features:"+proj["payer"]
-                            # Single ordered writer; late records must not replace newer hot features.
-                            latest = self.cache.hget(key, "timestamp")
-                            if latest is None or int(latest) <= proj["ts"]:
-                                self.cache.hset(key,mapping={"timestamp":proj["ts"],"values":proj["features"],"txn_id":r["id"]})
-                                self.cache.expire(key, 86400)
-                            self.cache.publish("fs:decisions",r["payload"])
-                            db.execute("DELETE FROM projection WHERE id=?", (r["id"],))
-                        db.execute("DELETE FROM outbox WHERE id=?", (r["id"],))
+                            pipe.eval(PROJECT_FEATURES, 1, "fs:features:"+proj["payer"],
+                                      proj["ts"], proj["features"], r["id"], r["payload"])
+                    pipe.execute()
+                # Retain the durable outbox on any projection failure.
+                with db:
+                    ids = [(r["id"],) for r in rows]
+                    db.executemany("DELETE FROM projection WHERE id=?", ids)
+                    db.executemany("DELETE FROM outbox WHERE id=?", ids)
+
+
+PROJECT_FEATURES = """
+local latest = redis.call('HGET', KEYS[1], 'timestamp')
+if not latest or tonumber(latest) <= tonumber(ARGV[1]) then
+    redis.call('HSET', KEYS[1], 'timestamp', ARGV[1], 'values', ARGV[2], 'txn_id', ARGV[3])
+    redis.call('EXPIRE', KEYS[1], 86400)
+end
+return redis.call('PUBLISH', 'fs:decisions', ARGV[4])
+"""

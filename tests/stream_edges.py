@@ -7,7 +7,7 @@ from uuid import uuid4
 from confluent_kafka import Consumer,TopicPartition
 
 from common.connections import kafka_config,producer,redis_client
-from streaming.store import connect
+from streaming.store import PROJECT_FEATURES, connect
 
 
 def main():
@@ -23,6 +23,17 @@ def main():
                 ("upi_txn",payer,"{broken"),("upi_txn",payer,json.dumps({**txn,"txn_id":run+"-old","timestamp":stamp-86400000})),
                 ("upi_txn","incorrect",json.dumps({**txn,"txn_id":run+"-key"}))]
     cache=redis_client()
+    # Prove a late update cannot overwrite a newer projection in the same pipeline.
+    probe = "fs:test:" + run
+    try:
+        with cache.pipeline(transaction=False) as pipe:
+            for ts in (stamp, stamp-1):
+                pipe.eval(PROJECT_FEATURES.replace("fs:decisions", "fs:test:decisions"), 1, probe, ts, "{}", str(ts), "{}")
+            pipe.execute()
+        assert cache.hget(probe,"txn_id") == str(stamp).encode()
+        assert cache.ttl(probe) > 0
+    finally:
+        cache.delete(probe)
     cache.sadd("fs:blocked_devices",run)
     receipts=[]
     client=producer()
