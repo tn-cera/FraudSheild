@@ -1,0 +1,12 @@
+name: Validate FraudShield
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  domain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config -q
+      - run: docker compose build api frontend
+      - run: docker compose run --rm --no-deps -T api sh -ec 'pip install --target /tmp/check pytest==8.4.2 && PYTHONPATH=/tmp/check:/code:/app python -m pytest -p no:cacheprovider -q /code/tests'
