@@ -65,3 +65,7 @@ Update this document after every implementation checkpoint with actual test resu
 Generated 120 synthetic customers, 65 merchants and 9,000 labeled transactions across 90 days. Kafka acknowledged 101 transaction and 19 app messages at a configured 10 events/sec (9.74 acknowledged/sec). Delivery coordinates are under reports/proof/kafka.
 
 The first run reconciled 120 raw offsets and 101 scored IDs. Source backlog accumulated during implementation. AI p95 was 5.04 ms and end-to-end p95 was 424,548 ms in this catch-up run. Held-out model F1 was 0.800, precision 0.750 and recall 0.857. See reports/proof/checkpoint3/first-run.json and reports/proof/ai_model/evaluation.json.
+
+## Optional PaySim input audit — 31 December 2026
+
+[Reproduction steps and results](docs/data_dictionary.md#how-much-of-paysim-reaches-training) cover 6,362,620 synthetic rows. The default limit sampled eight of 743 hourly steps in the original file order. All five audit tests passed locally. Training, scoring and the saved baseline are unchanged.
