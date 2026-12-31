@@ -24,3 +24,31 @@ Training and serving call the same feature function. Transaction count and amoun
 ## Optional PaySim input
 
 Pass a locally supplied **synthetic PaySim** CSV to training with `--paysim /workspace/data/imports/paysim.csv`. The default cap is 10,000 retained rows. `--paysim-limit` controls that limit. TRANSFER and CASH_OUT rows retain their numeric amounts and original `isFraud` labels. Hourly `step` is anchored to the beginning of the synthetic history. Stable hashes map origin/destination identifiers into the synthetic catalog. Channel, city, device and H3 location are generated proxies. PaySim amounts have no asserted INR exchange rate. Balances and `isFlaggedFraud` are excluded. The baseline model uses only generated UPI history.
+
+### How much of PaySim reaches training?
+
+The optional import takes the first eligible rows in **CSV order**. In the file below, the default cap covers just eight of the 743 hourly steps. The fraud rate in that slice is **2.84 times** the rate among all eligible rows. Use the cap for a quick integration check. For an experiment intended to represent the full period, measure the time coverage and class balance of the selected rows first.
+
+| PaySim population | Rows | Fraud labels | Fraud rate | Distinct hourly steps |
+|---|---:|---:|---:|---:|
+| All input rows | 6,362,620 | 8,213 | 0.1291% | 743 |
+| Eligible for import | 2,770,393 | 8,197 | 0.2959% | 743 |
+| First 10,000 eligible rows | 10,000 | 84 | 0.8400% | 8 (steps 1–8) |
+
+These counts come from the [synthetic PaySim dataset](https://www.kaggle.com/datasets/ealaxi/paysim1), file `PS_20174392719_1491204439457_log.csv`. The denominator changes at each stage.
+
+1. All 8,213 positive labels in this file occur in `TRANSFER` (4,097) or `CASH_OUT` (4,116). [The adapter](../ml/paysim.py) keeps those two types and requires a finite, positive amount. That amount check excludes 16 more rows, all labelled as fraud.
+2. [Training](../ml/train.py) applies the limit **before** combining PaySim with generated history and sorting by timestamp. Sorting cannot restore hours omitted by the cap. A differently ordered CSV can produce a different sample.
+
+The rates describe the PaySim portion alone. The [recorded baseline](../reports/proof/ai_model/evaluation.json) used generated UPI history only (`paysim_source` is null). This audit does not measure model performance or establish a fraud rate for real UPI payments.
+
+#### Reproduce locally
+
+Keep the CSV outside Git. From the repository root, run the following commands with Python 3.11 or newer. Replace the CSV path with your local path.
+
+```sh
+python scripts/audit_paysim.py data/imports/paysim.csv --paysim-limit 10000
+python -m unittest discover -s tests -p test_paysim_audit.py -v
+```
+
+The [audit script](../scripts/audit_paysim.py) reads the whole CSV once and prints aggregate JSON. It uses only the Python standard library. It checks the structure, step, amount and label of each row, including rows beyond the cap. It counts fraud using `isFraud` and reports an undefined rate as `null` for an empty selection. It does not train a model or write to the pipeline.
